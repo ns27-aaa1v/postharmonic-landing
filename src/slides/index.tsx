@@ -3,35 +3,30 @@ import { Count, d, useCycle, useTyped, Words } from "../motion";
 
 export type SlideProps = { on: boolean };
 
-const questions = [
-  "Does LoRA rank change how well Qwen3-0.6B learns news-topic classification?",
-  "Is DPO more sample-efficient than SFT for a 0.5B model on short answers?",
-  "How many labelled examples does a small classifier need before it plateaus?",
+/* 01 · a ribbon of light ---------------------------------------------------- */
+// price = 10 base + 2 credits per GPU minute, 1 credit = €0.10
+const asks = [
+  { q: "Does LoRA rank change how well a 0.6B model learns news topics?", sources: 8, exps: 6, gpu: 7, eur: "€2.40" },
+  { q: "Is DPO more sample-efficient than SFT for a 0.5B model?", sources: 8, exps: 4, gpu: 12, eur: "€3.40" },
+  { q: "How many labelled examples before a small classifier plateaus?", sources: 7, exps: 5, gpu: 9, eur: "€2.80" },
 ];
-
-/* 01 · waves of light ---------------------------------------------------- */
+const askText = asks.map((a) => a.q);
 export function Hero({ on }: SlideProps) {
-  const q = useCycle(questions, on);
+  const [text, k, done] = useCycle(askText, on);
+  const a = asks[k];
   return (
     <div className="hero">
-      <h1>
-        <Words className="display" text="Frontier research" from={1} />
-        <Words className="display accent" text="without a lab" from={3} />
-      </h1>
-      <div className="hero-row">
-        <p className="lede pop" style={d(6)}>
-          Type a question about a model. postharmonic reads the papers, prices the experiments and runs them on a rented H100.
-        </p>
-        <form className="ask pop" style={d(7)} onSubmit={(e) => e.preventDefault()}>
-          <span className="mono label">Question</span>
-          <span className="ask-q">{q}<i className="caret" /></span>
-          <button type="submit">Map it →</button>
-          <ul className="ask-out mono">
-            <li><b>8</b> sources</li>
-            <li><b>6</b> experiments</li>
-            <li><b>€2.40</b> to run</li>
-          </ul>
-        </form>
+      <h1 className="kicker mono pop" style={d(0)}>Frontier ML research, without a lab</h1>
+      <p className="big-q">{text}<i className="caret" /></p>
+      <ul className={`answer${done ? " shown" : ""}`} aria-live="polite">
+        <li><b>{a.sources}</b>sources read</li>
+        <li><b>{a.exps}</b>experiments planned</li>
+        <li><b>{a.gpu}</b>H100 minutes</li>
+        <li className="hot"><b>{a.eur}</b>to run it</li>
+      </ul>
+      <div className="hero-foot pop" style={d(3)}>
+        <p className="lede">postharmonic reads the papers, prices the experiments and runs them on a real GPU. You pay for the minutes it used.</p>
+        <a className="cta" href="#problem">See how it works →</a>
       </div>
     </div>
   );
@@ -217,7 +212,6 @@ export function Verdict(_: SlideProps) {
           </div>
         ))}
       </div>
-      <p className="stamp" aria-hidden="true">Supported</p>
     </div>
   );
 }

@@ -46,25 +46,26 @@ export function useTyped(lines: readonly string[], on: boolean, cps = 60, pause 
   return out;
 }
 
-/** Types a phrase, holds it, deletes it, moves on, for as long as `on`. */
-export function useCycle(phrases: readonly string[], on: boolean): string {
-  const [text, setText] = useState("");
+/** Types a phrase, holds it, deletes it, moves on, for as long as `on`.
+ *  Returns the text so far, which phrase it is, and whether it is complete. */
+export function useCycle(phrases: readonly string[], on: boolean): [string, number, boolean] {
+  const [state, setState] = useState<[string, number, boolean]>(["", 0, false]);
   useEffect(() => {
-    if (!on) return setText("");
-    if (still()) return setText(phrases[0]);
+    if (!on) return setState(["", 0, false]);
+    if (still()) return setState([phrases[0], 0, true]);
     let p = 0, ch = 0, dir = 1, t = 0;
     const step = () => {
       const full = phrases[p];
       ch += dir;
-      setText(full.slice(0, ch));
-      if (dir > 0 && ch >= full.length) { dir = -1; t = window.setTimeout(step, 2400); return; }
-      if (dir < 0 && ch <= 0) { dir = 1; p = (p + 1) % phrases.length; t = window.setTimeout(step, 300); return; }
-      t = window.setTimeout(step, dir > 0 ? 36 : 12);
+      setState([full.slice(0, ch), p, dir > 0 && ch >= full.length]);
+      if (dir > 0 && ch >= full.length) { dir = -1; t = window.setTimeout(step, 4200); return; }
+      if (dir < 0 && ch <= 0) { dir = 1; p = (p + 1) % phrases.length; t = window.setTimeout(step, 350); return; }
+      t = window.setTimeout(step, dir > 0 ? 42 : 10);
     };
-    t = window.setTimeout(step, 1100);
+    t = window.setTimeout(step, 900);
     return () => clearTimeout(t);
   }, [on, phrases]);
-  return text;
+  return state;
 }
 
 /** Words that rise out of a mask, one after another. */

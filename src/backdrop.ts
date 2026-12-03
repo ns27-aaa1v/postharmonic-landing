@@ -23,16 +23,16 @@ float fbm(vec2 p) {
 
 vec3 night() { return mix(uInk, vec3(0.0), 0.55); }
 
-// 0: contour lines of light rising from a warm source below the frame
+// 0: a ribbon of light rising across the frame, red light pooled under it
 vec3 ring(vec2 p, float t) {
-  vec2 c = vec2(0.55, -0.95) + uMouse * 0.05;
-  vec2 q = p + 0.05 * vec2(fbm(p * 2.0 + t * 0.06), fbm(p * 2.0 - t * 0.05));
-  float d = length((q - c) * vec2(0.8, 1.0));
+  float cv = 0.52 * p.x + 0.1 * sin(p.x * 2.4 + t * 0.12) - 0.12 + uMouse.y * 0.03;
+  float a = p.y - cv;
   vec3 col = night();
-  col += uRed * exp(-d * 1.6) * 0.75;
-  col += uGlow * exp(-d * 3.2) * 0.5;
-  float w = sin(d * 34.0 - t * 0.35 + fbm(q * 1.5) * 3.0);
-  col += uGlow * smoothstep(0.94, 1.0, w) * exp(-d * 1.1) * 0.6;
+  if (a < 0.0) col = mix(col, mix(uRed, uGlow, smoothstep(0.15, 0.9, -a)), smoothstep(0.0, 0.5, -a));
+  col += uGlow * exp(-abs(a) * 48.0) * 0.95 + uRed * exp(-abs(a) * 10.0) * 0.45;
+  float b = p.y - (cv + 0.34 + 0.04 * sin(p.x * 3.1 - t * 0.1));
+  col += uGlow * exp(-abs(b) * 80.0) * 0.45 + uRed * exp(-abs(b) * 16.0) * 0.12;
+  col += uRed * 0.18 * exp(-length(p - vec2(0.9, 0.55)) * 3.0);
   return col;
 }
 
@@ -79,19 +79,17 @@ vec3 split(vec2 p, float t) {
   return col;
 }
 
-// 5: halftone: two overlapping discs drawn in dots
+// 5: curtains of warm light falling on the right, dark on the left for the copy
 vec3 halftone(vec2 p, float t) {
-  vec2 a = vec2(0.66, 0.16) + 0.02 * vec2(sin(t * 0.3), cos(t * 0.25)) + uMouse * 0.03;
-  vec2 b = vec2(0.58, -0.2) + 0.02 * vec2(cos(t * 0.2), sin(t * 0.33)) + uMouse * 0.05;
-  float f = max(smoothstep(0.36, 0.1, length(p - a)), smoothstep(0.38, 0.08, length(p - b)));
-  float halo = exp(-max(min(length(p - a), length(p - b)) - 0.3, 0.0) * 9.0);
-  float cs = 0.011;
-  vec2 g = fract(p / cs) - 0.5;
-  float rad = 0.5 * clamp(f * (0.75 + 0.5 * fbm(p * 5.0 + t * 0.1)), 0.0, 1.0);
-  float dot = smoothstep(rad, rad - 0.12, length(g));
-  vec3 col = mix(uPaper, uRed, halo * 0.22);
-  vec3 ink = mix(uInk2, uRed, smoothstep(0.35, 0.75, fbm(p * 3.0 - t * 0.05)));
-  return mix(col, ink, dot);
+  float r = uRes.x / uRes.y * 0.5;
+  float f = smoothstep(-0.25 * r, 0.85 * r, p.x);
+  float bands = pow(0.5 + 0.5 * sin(p.x * 19.0 + fbm(p * vec2(2.5, 0.4) + t * 0.05) * 6.0), 4.0);
+  float fall = smoothstep(-0.7, 0.5, p.y);
+  vec3 col = night();
+  col = mix(col, uRed * 0.85, f * fall * (0.35 + 0.65 * bands));
+  col += uGlow * f * pow(bands, 3.0) * fall * 0.6;
+  col += uGlow * exp(-pow(p.y + 0.42, 2.0) * 60.0) * f * 0.35;
+  return col;
 }
 
 // 6: dark fog with a low warm light under the timeline

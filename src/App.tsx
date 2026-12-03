@@ -4,12 +4,12 @@ import { Hero, MapSlide, Plan, Price, Problem, Run, Verdict, Watch } from "./sli
 
 /** One entry per slide: its backdrop scene is its index. */
 const slides = [
-  { id: "ask", name: "Ask", theme: "dark", View: Hero, caption: "Ask, map, plan, run, verdict, watch" },
+  { id: "ask", name: "Ask", theme: "dark", View: Hero, caption: "Example questions with what a run would cost" },
   { id: "problem", name: "Problem", theme: "dark", View: Problem, caption: "What testing one idea takes today" },
   { id: "map", name: "Map", theme: "light", View: MapSlide, caption: "Sources found and read by Keenable" },
   { id: "plan", name: "Plan", theme: "dark", View: Plan, caption: "Question, hypotheses, experiments, each priced in GPU minutes" },
   { id: "run", name: "Run", theme: "split", View: Run, caption: "Claude Code in a Boat VM, jobs on a Verda H100" },
-  { id: "verdict", name: "Verdict", theme: "light", View: Verdict, caption: "Measured against a baseline, cited to the map" },
+  { id: "verdict", name: "Verdict", theme: "dark", View: Verdict, caption: "Measured against a baseline, cited to the map" },
   { id: "watch", name: "Watch", theme: "dark", View: Watch, caption: "Papers on your topic before and after your run" },
   { id: "price", name: "Price", theme: "dark", View: Price, caption: "Checkout and credits through CREEM" },
 ] as const;
@@ -35,6 +35,13 @@ export function App() {
     backdrop.current?.to(k);
     history.replaceState(null, "", `#${slides[k].id}`);
   }, []);
+
+  // in-page links (#problem, #plan) move the slideshow
+  useEffect(() => {
+    const onHash = () => go(fromHash());
+    addEventListener("hashchange", onHash);
+    return () => removeEventListener("hashchange", onHash);
+  }, [go]);
 
   // the backdrop
   useEffect(() => {

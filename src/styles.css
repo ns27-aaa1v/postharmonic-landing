@@ -99,9 +99,18 @@ h1 > span, h2 > span { display: block; }
 
 /* ── 01 hero: the ring ────────────────────────────────── */
 .ask button, .ticket button, .ask button:hover, .ticket button:hover, .hero { display: flex; flex-direction: column; justify-content: center; }
-.hero h1 { font-size: clamp(2.4rem, 5.9vw, 8rem); }
-.hero-row { display: grid; grid-template-columns: 38.2fr 61.8fr; gap: var(--s5); align-items: end; margin-top: var(--s5); }
-.hero .lede { font-size: clamp(1.1rem, 1.55vw, 1.618rem); max-width: none; color: color-mix(in srgb, var(--paper) 82%, transparent); }
+.big-q { margin: var(--s3) 0 var(--s4); max-width: 82vw; min-height: 2.1em; font-family: var(--f-display); font-weight: 900; font-stretch: 112%; font-size: clamp(2.4rem, 5.4vw, 7rem); line-height: 1; letter-spacing: -0.035em; color: var(--paper); text-wrap: balance; }
+.big-q .caret { width: 0.12em; height: 0.85em; vertical-align: -0.05em; margin-left: 0.06em; }
+.answer { list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); min-height: 4.2rem; }
+.answer li { display: flex; align-items: baseline; gap: 10px; font-family: var(--f-mono); font-size: var(--t-1); text-transform: uppercase; letter-spacing: 0.1em; color: color-mix(in srgb, var(--paper) 75%, transparent); opacity: 0; translate: 0 18px; transition: opacity 0.3s, translate 0.6s var(--ease); }
+.answer.shown li { opacity: 1; translate: 0 0; }
+.answer.shown li:nth-child(2) { transition-delay: 0.12s; } .answer.shown li:nth-child(3) { transition-delay: 0.24s; } .answer.shown li:nth-child(4) { transition-delay: 0.36s; }
+.answer b { font-family: var(--f-display); font-weight: 900; font-stretch: 125%; font-size: var(--t3); letter-spacing: -0.03em; color: var(--paper); text-transform: none; }
+.answer .hot b { color: var(--glow); }
+.hero-foot { display: flex; align-items: end; justify-content: space-between; gap: var(--s4); margin-top: var(--s5); }
+.hero-foot .lede { font-size: clamp(1.05rem, 1.35vw, 1.4rem); max-width: 38rem; color: color-mix(in srgb, var(--paper) 85%, transparent); }
+.cta { flex: none; background: var(--paper); color: var(--ink); text-decoration: none; font-weight: 900; font-stretch: 112%; text-transform: uppercase; font-size: var(--t-1); letter-spacing: 0.04em; padding: 1.1em 1.6em; border-radius: var(--radius); transition: background 0.2s, color 0.2s, translate 0.3s var(--snap); }
+.cta:hover { background: var(--red); color: var(--white); translate: 0 -2px; }
 .ask { display: grid; grid-template-columns: 1fr auto; gap: var(--s1) var(--s3); align-items: center; padding: var(--s3); border-radius: var(--radius); background: color-mix(in srgb, var(--paper) 8%, transparent); border: 1px solid var(--line); backdrop-filter: blur(14px); }
 .ask .label { grid-column: 1 / -1; color: var(--red); text-transform: uppercase; letter-spacing: 0.14em; font-size: var(--t-1); }
 .ask-q { min-height: 2.6em; font-size: clamp(1.1rem, 1.6vw, 1.618rem); font-weight: 700; font-stretch: 105%; line-height: 1.3; }
@@ -185,17 +194,14 @@ h1 > span, h2 > span { display: block; }
 .baseline { position: absolute; left: -1vw; right: -1vw; bottom: 38%; border-top: 2px dashed var(--red); }
 .barcol { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; position: relative; }
 .barcol > .mono { position: absolute; bottom: -2em; white-space: nowrap; color: var(--fg-2); font-size: var(--t-2); text-transform: uppercase; }
-.bar { width: 100%; height: var(--h); background: radial-gradient(circle, var(--ink) 38%, transparent 41%) 0 0 / 8px 8px; transform-origin: bottom; transform: scaleY(0); }
-.barcol:nth-child(3) .bar { background-image: radial-gradient(circle, var(--red) 40%, transparent 43%); }
+.bar { width: 100%; height: var(--h); background: radial-gradient(circle, var(--paper) 38%, transparent 41%) 0 0 / 8px 8px; transform-origin: bottom; transform: scaleY(0); }
+.barcol:nth-child(3) .bar { background-image: radial-gradient(circle, var(--glow) 40%, transparent 43%); }
 .is-active .bar { transition: transform 1.2s var(--ease); transition-delay: calc(var(--i) * 160ms + 700ms); transform: scaleY(1); }
 .chip { font-family: var(--f-mono); font-size: var(--t-2); text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 8px; border-radius: 3px; background: var(--white); color: var(--ink); border: 1px solid var(--line); opacity: 0; scale: 0.6; transition: opacity 0.2s, scale 0.5s var(--snap); transition-delay: calc(var(--i) * 120ms + 300ms); }
 .chip.supported { background: var(--red); color: var(--white); border-color: var(--red); }
-.chip.inconclusive { background: var(--ink); color: var(--paper); }
+.chip.inconclusive { background: var(--paper); color: var(--ink); }
 .is-active .chip { opacity: 1; scale: 1; }
-.stamp { position: absolute; left: 70vw; top: 58vh; font-family: var(--f-display); font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: clamp(2rem, 4.2vw, 4.6rem); color: var(--red); border: 0.09em solid var(--red); border-radius: 0.12em; padding: 0.06em 0.3em; rotate: -12deg; mix-blend-mode: multiply; opacity: 0; scale: 2.2; }
-.is-active .stamp { animation: stamp 0.5s cubic-bezier(0.5, 0, 0.75, 0) 1.9s forwards; }
-@keyframes stamp { 85% { scale: 0.96; opacity: 1; } to { scale: 1; opacity: 0.92; } }
-
+.is-active 
 /* ── 07 watch: pulses ─────────────────────────────────── */
 
 /* ── 08 price: curves of light ────────────────────────── */
@@ -237,7 +243,7 @@ h1 > span, h2 > span { display: block; }
 .verdicts .chip { opacity: 1; scale: 1; }
 .verdicts p { font-weight: 700; font-stretch: 105%; }
 .verdicts .cite { color: var(--red); font-size: var(--t-2); }
-.chart { position: absolute; left: 41vw; bottom: 15vh; width: 24vw; height: 64vh; display: flex; align-items: flex-end; gap: 1.4vw; border-bottom: 2px solid var(--ink); }
+.chart { position: absolute; left: 44vw; bottom: 15vh; width: 30vw; height: 62vh; display: flex; align-items: flex-end; gap: 1.8vw; border-bottom: 2px solid var(--fg); }
 
 /* 07 watch: a timeline of the literature */
 .watch .col { max-width: 56vw; }
@@ -318,9 +324,8 @@ h1 > span, h2 > span { display: block; }
   /* verdict: chart under the copy */
   .verdict h2 { font-size: clamp(2rem, 5vw, 3.4rem); }
   .verdicts { margin-top: var(--s2); }
-  .chart { left: var(--gutter); width: 56vw; height: 26vh; bottom: 13vh; }
-  .stamp { left: 50vw; top: 72vh; font-size: 4.6vw; }
-}
+  .chart { left: var(--gutter); width: 70vw; height: 26vh; bottom: 13vh; }
+  }
 
 /* ── phones ───────────────────────────────────────────── */
 @media (max-width: 760px) {
