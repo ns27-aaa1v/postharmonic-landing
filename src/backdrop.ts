@@ -94,15 +94,12 @@ vec3 halftone(vec2 p, float t) {
   return mix(col, ink, dot);
 }
 
-// 6: slow pulses spreading from the moment your run finished (the timeline's run line)
+// 6: dark fog with a low warm light under the timeline
 vec3 pulses(vec2 p, float t) {
-  vec2 c = vec2(0.22 * uRes.x / uRes.y / 1.6, -0.33);
-  float r = length((p - c) * vec2(0.9, 1.4));
-  float w = sin(r * 14.0 - t * 1.0);
   vec3 col = night();
-  col += uRed * smoothstep(0.97, 1.0, w) * exp(-r * 1.6) * 0.35;
-  col += uRed * exp(-r * 2.6) * 0.18;
-  col += uInk2 * 0.4 * fbm(p * 1.5 + t * 0.03);
+  float m = fbm(p * 1.6 + vec2(t * 0.03, 0.0));
+  col += uInk2 * 0.5 * m;
+  col += uRed * 0.22 * exp(-pow(p.y + 0.55, 2.0) * 9.0) * (0.6 + 0.4 * m);
   return col;
 }
 

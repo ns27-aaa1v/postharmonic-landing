@@ -222,9 +222,11 @@ export function Verdict(_: SlideProps) {
   );
 }
 
-/* 07 · pulses: the literature keeps moving after your run ------------------ */
-const before: [number, number][] = [[90, 60], [150, 110], [210, 40], [260, 90], [330, 130], [380, 70], [450, 100], [500, 50], [560, 120], [610, 80], [680, 140], [730, 60], [790, 105], [840, 75], [900, 125], [950, 55], [1000, 95]];
-const after: [number, number][] = [[1110, 120], [1230, 170], [1340, 95], [1450, 140]];
+/* 07 · the literature keeps moving after your run ------------------------ */
+// [position along the last three months (0-100), height (0-100)]
+const before: [number, number][] = [[3, 30], [7, 58], [11, 20], [14, 46], [19, 70], [22, 36], [27, 52], [30, 24], [34, 64], [37, 40], [42, 76], [45, 30], [49, 56], [52, 38], [56, 68], [59, 26], [62, 50]];
+const RUN = 66;
+const after: [number, number][] = [[71, 62], [78, 96], [85, 48], [92, 76]];
 export function Watch(_: SlideProps) {
   return (
     <div className="watch">
@@ -233,29 +235,23 @@ export function Watch(_: SlideProps) {
         <h2><Words className="display" text="It keeps reading" from={1} /><Words className="display accent" text="after you leave" from={4} /></h2>
         <p className="lede pop" style={d(7)}>A Keenable Monitor watches your topic. When new work lands, you get a note on why it matters and a one-click follow-up.</p>
       </div>
-      <svg className="timeline" viewBox="0 0 1600 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-        <line className="axis" x1="40" y1="220" x2="1560" y2="220" />
+      <div className="timeline" aria-hidden="true">
+        <i className="axis" />
         {before.map(([x, h], i) => (
-          <g key={x} className="paper" style={{ "--i": i } as CSSProperties}>
-            <line x1={x} y1={220} x2={x} y2={220 - h} /><circle cx={x} cy={220 - h} r="5" />
-          </g>
+          <span key={x} className="post" style={{ left: `${x}%`, height: `${h}%`, "--i": i } as CSSProperties} />
         ))}
-        <g className="run">
-          <line x1="1050" y1="240" x2="1050" y2="10" /><text x="1062" y="30">YOUR RUN</text>
-        </g>
+        <span className="runline" style={{ left: `${RUN}%` }}><b className="mono">Your run</b></span>
         {after.map(([x, h], i) => (
-          <g key={x} className="paper new" style={{ "--i": i } as CSSProperties}>
-            <line x1={x} y1={220} x2={x} y2={220 - h} /><circle cx={x} cy={220 - h} r="8" />
-          </g>
+          <span key={x} className="post new" style={{ left: `${x}%`, height: `${h}%`, "--i": i } as CSSProperties} />
         ))}
-        <text className="tick" x="40" y="252">3 MONTHS BEFORE</text>
-        <text className="tick" x="1560" y="252" textAnchor="end">NOW</text>
-      </svg>
-      <div className="callout pop" style={d(16)}>
-        <span className="mono">New · relevant</span>
-        <p>A preprint on adapter rank for sub-1B models</p>
-        <p className="why">Same model size as your run. It disagrees with S1.</p>
-        <a href="#plan">Start follow-up →</a>
+        <div className="callout" style={{ left: `${after[1][0]}%`, bottom: `${after[1][1]}%` }}>
+          <span className="mono">New · relevant</span>
+          <p>A preprint on adapter rank for sub-1B models</p>
+          <p className="why">Same model size as your run. It disagrees with S1.</p>
+          <a href="#plan">Start follow-up →</a>
+        </div>
+        <span className="mono tick start">3 months before</span>
+        <span className="mono tick end">Now</span>
       </div>
     </div>
   );
