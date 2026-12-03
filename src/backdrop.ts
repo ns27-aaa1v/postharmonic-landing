@@ -6,7 +6,7 @@ const vert = `attribute vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }
 const frag = /* glsl */ `
 precision highp float;
 uniform vec2 uRes, uMouse;
-uniform float uTime, uFrom, uTo, uMix, uGrain;
+uniform float uTime, uFrom, uTo, uMix, uGrain, uWipe;
 uniform vec3 uInk, uInk2, uRed, uPaper, uGlow;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -36,15 +36,18 @@ vec3 ring(vec2 p, float t) {
   return col;
 }
 
-// 1: light raking through blinds
+// 1: two thin flares sweeping in from the right edge, the left kept dark for copy
 vec3 streaks(vec2 p, float t) {
-  vec2 c = vec2(0.38 + 0.03 * sin(t * 0.2), -0.05) + uMouse * 0.04;
-  float blob = exp(-pow(length((p - c) * vec2(1.15, 0.62)), 2.0) * 5.0);
-  float bars = 0.55 + 0.45 * sin(p.y * 95.0 + fbm(p * vec2(0.8, 14.0) + t * 0.05) * 7.0);
-  vec3 col = vec3(0.03, 0.025, 0.03);
-  col = mix(col, uRed * 0.9, blob * 0.55 * bars);
-  col = mix(col, uGlow, pow(blob, 2.2) * bars);
-  col = mix(col, uPaper, pow(blob, 5.0) * 0.6);
+  float r = uRes.x / uRes.y * 0.5;
+  float x = p.x / r;
+  vec3 col = night();
+  float c1 = p.y - (0.30 + 0.28 * (x - 1.0) * (x - 1.0) * -0.6 + 0.04 * sin(t * 0.15 + x * 2.0));
+  float c2 = p.y - (-0.34 - 0.3 * (x - 1.0) * (x - 1.0) * -0.5 + 0.04 * cos(t * 0.12 + x * 2.0));
+  float side = smoothstep(-0.2, 1.0, x);
+  if (c1 > 0.0) col = mix(col, mix(uRed, uGlow, smoothstep(0.1, 0.5, c1)), smoothstep(0.0, 0.3, c1) * side);
+  if (c2 < 0.0) col = mix(col, mix(uRed, uGlow, smoothstep(0.1, 0.5, -c2)), smoothstep(0.0, 0.3, -c2) * side);
+  col += (uGlow * exp(-abs(c1) * 55.0) + uGlow * exp(-abs(c2) * 55.0)) * side;
+  col += (uRed * exp(-abs(c1) * 12.0) + uRed * exp(-abs(c2) * 12.0)) * 0.35 * side;
   return col;
 }
 
@@ -79,16 +82,14 @@ vec3 split(vec2 p, float t) {
   return col;
 }
 
-// 5: curtains of warm light falling on the right, dark on the left for the copy
+// 5: a floor of light the verdict chart stands on
 vec3 halftone(vec2 p, float t) {
-  float r = uRes.x / uRes.y * 0.5;
-  float f = smoothstep(-0.25 * r, 0.85 * r, p.x);
-  float bands = pow(0.5 + 0.5 * sin(p.x * 19.0 + fbm(p * vec2(2.5, 0.4) + t * 0.05) * 6.0), 4.0);
-  float fall = smoothstep(-0.7, 0.5, p.y);
+  float cv = -0.33 + 0.06 * sin(p.x * 1.7 + t * 0.1) + 0.03 * sin(p.x * 4.3 - t * 0.07);
+  float a = p.y - cv;
   vec3 col = night();
-  col = mix(col, uRed * 0.85, f * fall * (0.35 + 0.65 * bands));
-  col += uGlow * f * pow(bands, 3.0) * fall * 0.6;
-  col += uGlow * exp(-pow(p.y + 0.42, 2.0) * 60.0) * f * 0.35;
+  if (a < 0.0) col = mix(col, mix(uRed, uGlow, smoothstep(0.05, 0.35, -a)), smoothstep(0.0, 0.25, -a));
+  col += uGlow * exp(-abs(a) * 60.0) * 0.9 + uRed * exp(-abs(a) * 9.0) * 0.4;
+  col += uRed * 0.12 * exp(-length(p - vec2(0.7, 0.45)) * 2.5);
   return col;
 }
 
@@ -132,7 +133,16 @@ void main() {
   if (uMix <= 0.0) col = scene(uFrom, p, t);
   else if (uMix >= 1.0) col = scene(uTo, p, t);
   else {
-    float v = fbm(p * 2.6 + 3.0) * 0.45 + (p.x / (uRes.x / uRes.y) + 0.5) * 0.55;
+    float ax = p.x / (uRes.x / uRes.y) + 0.5;  // 0 at the left edge, 1 at the right
+    float n = fbm(p * 2.6 + 3.0);
+    float v;  // when each pixel changes: a different shape for every hand-over
+    if (uWipe < 0.5) v = n * 0.45 + ax * 0.55;                          // sweep from the left
+    else if (uWipe < 1.5) v = n * 0.3 + length(p) * 0.85;               // iris from the centre
+    else if (uWipe < 2.5) v = n * 0.35 + (0.5 - p.y) * 0.65;            // curtain from the top
+    else if (uWipe < 3.5) v = n * 0.3 + (ax * 0.5 + (0.5 + p.y) * 0.5) * 0.7;  // diagonal from the bottom left
+    else if (uWipe < 4.5) v = abs(p.y) * 1.1 + n * 0.25;                // split from the middle line
+    else if (uWipe < 5.5) v = fbm(p * 9.0) * 1.1 - 0.05;                // grain dissolve
+    else v = n * 0.45 + (1.0 - ax) * 0.55;                              // sweep from the right
     float front = uMix * 1.25 - 0.12;
     float k = smoothstep(v - 0.035, v + 0.035, front);
     col = mix(scene(uFrom, p, t), scene(uTo, p, t), k);
@@ -212,6 +222,7 @@ export function mountBackdrop(canvas: HTMLCanvasElement, first: number): Backdro
     gl.uniform1f(u("uTime"), reduced ? 0 : now / 1000);
     gl.uniform1f(u("uFrom"), state.from);
     gl.uniform1f(u("uTo"), state.to);
+    gl.uniform1f(u("uWipe"), state.to % 7);
     gl.uniform1f(u("uMix"), state.mix);
     gl.uniform2f(u("uMouse"), mouse.sx, mouse.sy);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

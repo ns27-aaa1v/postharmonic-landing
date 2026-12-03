@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type Backdrop, mountBackdrop } from "./backdrop";
+import { Mark } from "./logo";
 import { Hero, MapSlide, Plan, Price, Problem, Run, Verdict, Watch } from "./slides";
 
 /** One entry per slide: its backdrop scene is its index. */
 const slides = [
-  { id: "ask", name: "Ask", theme: "dark", View: Hero, caption: "Example questions with what a run would cost" },
+  { id: "ask", name: "Ask", theme: "dark", View: Hero, caption: "Example questions and what a run would cost" },
   { id: "problem", name: "Problem", theme: "dark", View: Problem, caption: "What testing one idea takes today" },
   { id: "map", name: "Map", theme: "light", View: MapSlide, caption: "Sources found and read by Keenable" },
   { id: "plan", name: "Plan", theme: "dark", View: Plan, caption: "Question, hypotheses, experiments, each priced in GPU minutes" },
@@ -20,6 +21,7 @@ const fromHash = () => Math.max(0, slides.findIndex((s) => `#${s.id}` === locati
 export function App() {
   const [index, setIndex] = useState(fromHash);
   const [prev, setPrev] = useState(-1);
+  const [dir, setDir] = useState(1);
   const canvas = useRef<HTMLCanvasElement>(null);
   const backdrop = useRef<Backdrop | null>(null);
   const lock = useRef(0);
@@ -29,6 +31,7 @@ export function App() {
     const k = Math.max(0, Math.min(slides.length - 1, to));
     if (k === current.current || performance.now() < lock.current) return;
     lock.current = performance.now() + 950;
+    setDir(k > current.current ? 1 : -1);
     setPrev(current.current);
     current.current = k;
     setIndex(k);
@@ -134,7 +137,7 @@ export function App() {
 
       <header className="chrome top">
         <a className="mark" href="#ask" onClick={(e) => { e.preventDefault(); go(0); }}>
-          <span className="display">post</span><span className="display accent">harmonic</span>
+          <Mark /><span className="wordmark">postharmonic</span>
         </a>
         <nav aria-label="Slides">
           {slides.map((sl, i) => (
@@ -147,9 +150,9 @@ export function App() {
         </nav>
       </header>
 
-      <main>
+      <main data-dir={dir > 0 ? "fwd" : "back"}>
         {slides.map(({ id, View }, i) => (
-          <section key={id} id={id} aria-hidden={i !== index}
+          <section key={id} id={id} aria-hidden={i !== index} data-enter={["rise", "slide", "drop", "skew"][i % 4]}
             className={`slide s-${id}${i === index ? " is-active" : ""}${i === prev ? " is-leaving" : ""}`}>
             <View on={i === index} />
           </section>
@@ -158,12 +161,9 @@ export function App() {
 
       <footer className="chrome bottom">
         <p className="caption mono" key={s.id}><b>{pad(index + 1)}</b> {s.caption}</p>
-        <div className="counter">
-          <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous slide">←</button>
-          <span className="mono"><b>{pad(index + 1)}</b> / {pad(slides.length)}</span>
-          <button type="button" onClick={() => go(index + 1)} disabled={index === slides.length - 1} aria-label="Next slide">→</button>
-        </div>
       </footer>
+      <button type="button" className="side-arrow prev" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous slide">←</button>
+      <button type="button" className="side-arrow next" onClick={() => go(index + 1)} disabled={index === slides.length - 1} aria-label="Next slide">→</button>
     </div>
   );
 }

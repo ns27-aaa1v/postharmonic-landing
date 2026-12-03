@@ -16,17 +16,25 @@ export function Hero({ on }: SlideProps) {
   const a = asks[k];
   return (
     <div className="hero">
-      <h1 className="kicker mono pop" style={d(0)}>Frontier ML research, without a lab</h1>
-      <p className="big-q">{text}<i className="caret" /></p>
-      <ul className={`answer${done ? " shown" : ""}`} aria-live="polite">
-        <li><b>{a.sources}</b>sources read</li>
-        <li><b>{a.exps}</b>experiments planned</li>
-        <li><b>{a.gpu}</b>H100 minutes</li>
-        <li className="hot"><b>{a.eur}</b>to run it</li>
-      </ul>
-      <div className="hero-foot pop" style={d(3)}>
-        <p className="lede">postharmonic reads the papers, prices the experiments and runs them on a real GPU. You pay for the minutes it used.</p>
-        <a className="cta" href="#problem">See how it works →</a>
+      <p className="kicker mono pop" style={d(0)}>Autonomous ML research</p>
+      <h1 className="hero-title">
+        <Words className="display" text="Ask an ML question." from={1} />
+        <Words className="display accent" text="We run the experiments." from={4} />
+      </h1>
+      <p className="lede pop" style={d(8)}>
+        postharmonic reads what is already known, plans the experiments with a price, runs them on a real H100 with an AI agent, and gives you a verdict with numbers. You pay per GPU minute.
+      </p>
+      <div className="demo pop" style={d(9)}>
+        <div className="demo-q">
+          <span className="mono label">Try a question</span>
+          <p>{text}<i className="caret" /></p>
+        </div>
+        <ul className={`answer${done ? " shown" : ""}`} aria-live="polite">
+          <li><b>{a.sources}</b>sources</li>
+          <li><b>{a.exps}</b>experiments</li>
+          <li><b>{a.gpu}</b>GPU min</li>
+          <li className="hot"><b>{a.eur}</b>total</li>
+        </ul>
       </div>
     </div>
   );

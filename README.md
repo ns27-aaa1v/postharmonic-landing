@@ -25,4 +25,5 @@ Slides live in `src/slides/index.tsx`, the order and captions in `src/App.tsx`, 
 
 - Photos from [Unsplash](https://unsplash.com), free under the Unsplash License: [library with a ladder](https://unsplash.com/photos/wooden-ladder-in-trinity-college-library-lc7xcWebECc) by [@henry_be](https://unsplash.com/@henry_be) and [server rack](https://unsplash.com/photos/a-rack-of-servers-in-a-server-room-2JJ3wBHu4_0) by [@kevinache](https://unsplash.com/@kevinache).
 - Fonts: [Archivo](https://fonts.google.com/specimen/Archivo) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (SIL Open Font License), via Fontsource.
+- The mark: one string at its first three harmonics (`src/logo.tsx`, `public/favicon.svg`).
 - [React](https://react.dev) and [Vite](https://vite.dev) (MIT).
